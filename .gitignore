@@ -1,0 +1,49 @@
+Building an Agentic Environmental Health Assistant RAG System.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pkl
+*.egg-info/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# IDE/OS
+.DS_Store
+.vscode/
+.idea/
+
+# Project data/logs/artifacts
+.env
+.env.*
+data/
+logs/
+*.log
+elasticsearch_data/
+ollama_models/
+qdrant_storage/
+
+# Build/Dist
+build/
+dist/
+.eggs/
+
+# Notes to self
+quick_guide.md
+operations.md
+project_structure.md
+data_coverage.md
+limitations.md
+
+# Experiments
+src/scripts/
+01_development.ipynb

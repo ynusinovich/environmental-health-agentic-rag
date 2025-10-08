@@ -1,0 +1,62 @@
+# CUDA 12.1 + Python 3.13 + Jupyter for development
+FROM nvidia/cuda:12.1.1-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    software-properties-common \
+    curl \
+    git \
+    build-essential \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Add deadsnakes PPA for Python 3.13
+RUN add-apt-repository ppa:deadsnakes/ppa && \
+    apt-get update && apt-get install -y \
+    python3.13 \
+    python3.13-dev \
+    python3.13-distutils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install pip for Python 3.13
+RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.13
+
+# Set Python 3.13 as default
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.13 1 && \
+    update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.13 1
+
+# Install UV and add to PATH
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
+    && /root/.local/bin/uv --version
+
+ENV PATH="/root/.local/bin:${PATH}"
+
+# Set working directory
+WORKDIR /app
+
+# Copy project files
+COPY pyproject.toml .
+COPY README.md .
+COPY src/ ./src/
+COPY notebooks/ ./notebooks/
+COPY evaluation/ ./evaluation/
+
+# Install all dependencies including dev tools with UV
+RUN uv pip install --system -e ".[dev]"
+
+# Install Jupyter and additional notebook tools with UV
+RUN uv pip install --system \
+    jupyter \
+    jupyterlab \
+    ipywidgets \
+    notebook
+
+# Expose Jupyter port
+EXPOSE 8888
+
+# Run Jupyter
+CMD ["jupyter", "notebook", "--ip=0.0.0.0", "--allow-root", "--NotebookApp.token=", "--NotebookApp.password="]

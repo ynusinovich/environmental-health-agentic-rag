@@ -1,0 +1,33 @@
+# Python 3.13 with UV for data ingestion
+FROM python:3.13-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    build-essential \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install UV and add to PATH
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
+    && /root/.local/bin/uv --version
+
+ENV PATH="/root/.local/bin:${PATH}"
+
+# Set working directory
+WORKDIR /app
+
+# Copy project files
+COPY pyproject.toml .
+COPY README.md .
+COPY src/ ./src/
+COPY data/ ./data/
+
+# Install dependencies with UV
+RUN uv pip install --system -e .
+
+# Create directories for data storage
+RUN mkdir -p /app/data/raw /app/data/processed /app/logs
+
+# Run ingestion pipeline
+CMD ["python", "-m", "src.ingestion.pipeline"]

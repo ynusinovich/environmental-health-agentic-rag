@@ -1,0 +1,143 @@
+[project]
+name = "environmental-health-rag"
+version = "0.1.0"
+description = "Agentic Environmental Health Assistant with RAG capabilities"
+authors = [{name = "Your Name", email = "your.email@example.com"}]
+readme = "README.md"
+requires-python = ">=3.13"
+license = {text = "MIT"}
+
+dependencies = [
+    # Core RAG dependencies
+    "langchain>=0.1.0",
+    "langchain-community>=0.0.10",
+    "langchain-openai>=0.0.5",
+    "sentence-transformers>=2.3.0",
+    
+    # Vector stores and search
+    "qdrant-client>=1.8.0",
+    "elasticsearch<8",
+    "tiktoken>=0.5.0",
+    
+    # LLM and embeddings
+    "ollama>=0.1.7",
+    "openai>=1.10.0",
+    
+    # Web framework
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "streamlit>=1.31.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    
+    # Data processing
+    "pandas>=2.1.0",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.3.0",
+    
+    # API clients for environmental data
+    "requests>=2.31.0",
+    "httpx>=0.25.0",
+    "aiohttp>=3.9.0",
+    
+    # Document processing
+    "pypdf>=4.0.0",
+    "beautifulsoup4>=4.12.0",
+    "markdown>=3.5.0",
+    "python-docx>=1.1.0",
+    
+    # Monitoring and observability
+    "arize-phoenix[evals]>=3.0.0",
+    "opentelemetry-api>=1.22.0",
+    "opentelemetry-sdk>=1.22.0",
+    "opentelemetry-instrumentation-fastapi>=0.43b0",
+    "opentelemetry-exporter-otlp>=1.22.0",
+    
+    # Reranking
+    "flashrank>=0.2.0",
+    
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.1",
+    "tqdm>=4.66.0",
+    "click>=8.1.0",
+    "rich>=13.7.0",
+    "loguru>=0.7.0",
+    
+    # Visualization
+    "plotly>=5.18.0",
+    "matplotlib>=3.8.0",
+    
+    # Database
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black>=23.12.0",
+    "ruff>=0.1.0",
+    "mypy>=1.8.0",
+    "ipython>=8.18.0",
+    "jupyter>=1.0.0",
+    "jupyterlab>=4.0.0",
+    "notebook>=7.0.0",
+    "ipywidgets>=8.1.0",
+]
+
+eval = [
+    "ragas>=0.1.0",
+    "deepeval>=0.21.0",
+]
+
+[tool.uv]
+python-preference = "managed"
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.black]
+line-length = 100
+target-version = ['py313']
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/agent",
+    "src/backend",
+    "src/evaluation",
+    "src/frontend",
+    "src/ingestion",
+]
+
+[project.scripts]
+ingest = "src.ingestion.pipeline:main"
+evaluate = "src.evaluation.evaluate:main"
+serve = "src.backend.main:start"
